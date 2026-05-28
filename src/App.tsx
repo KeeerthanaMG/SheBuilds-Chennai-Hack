@@ -1,4 +1,5 @@
 import { useState, useTransition } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import Hero from './components/Hero';
 import About from './components/About';
 import Phases from './components/Phases';
@@ -13,8 +14,6 @@ import {
   Linkedin, 
   Instagram, 
   ChevronUp, 
-  ShieldAlert, 
-  Check, 
   Info,
   Calendar,
   Users
@@ -24,6 +23,12 @@ export default function App() {
   const [showRegisterModal, setShowRegisterModal] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  // Scroll Progress tracking for visual travel timeline
+  const { scrollYProgress } = useScroll();
+  
+  // Create coordinates and scale outputs for the scroll-linked progress line
+  const progressLineHeight = useTransform(scrollYProgress, [0, 0.95], ["0%", "100%"]);
+  
   const handleExploreClick = () => {
     const aboutSection = document.getElementById('about');
     if (aboutSection) {
@@ -36,7 +41,6 @@ export default function App() {
   };
 
   const handleUnstopRedirect = () => {
-    // Exact unstop redirection as requested by the user
     window.open('https://unstop.com', '_blank', 'noopener,noreferrer');
     setShowRegisterModal(false);
   };
@@ -46,28 +50,55 @@ export default function App() {
   };
 
   return (
-    <div className="bg-black text-white selection:bg-brand-pink/30 selection:text-white">
+    <div className="bg-[#030008] text-white selection:bg-brand-pink/30 selection:text-white relative overflow-x-hidden min-h-screen">
+      {/* Background cyber grid overlay */}
+      <div className="absolute inset-0 cyber-grid pointer-events-none opacity-40 z-0" />
       
-      {/* 1. Hero Landing - Cinematic Background video & custom fade system */}
-      <Hero 
-        onExploreClick={handleExploreClick} 
-        onRegisterClick={openRegisterModal} 
-      />
+      {/* Global Scroll-responsive Visual Travel Line */}
+      <div className="fixed left-4 md:left-8 top-0 bottom-0 w-1 z-40 hidden sm:block pointer-events-none">
+        {/* Track */}
+        <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[2px] bg-white/5" />
+        {/* Fill */}
+        <motion.div 
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] bg-gradient-to-b from-brand-pink-light via-brand-pink to-brand-pink-light shadow-[0_0_12px_rgba(141,8,190,0.8)]"
+          style={{ height: progressLineHeight }}
+        />
+        {/* Pulse Node traveler */}
+        <motion.div
+          className="absolute left-1/2 -translate-x-1/2 h-3.5 w-3.5 rounded-full bg-white border-2 border-brand-pink shadow-[0_0_15px_#8d08be]"
+          style={{ 
+            top: progressLineHeight, 
+            translateY: "-50%",
+          }}
+        >
+          <span className="absolute inset-0 rounded-full bg-brand-pink/40 animate-ping scale-150" />
+        </motion.div>
+      </div>
 
-      {/* 2. About SheBuilds & Host Partner (Gratitude Card) */}
-      <About onRegisterClick={openRegisterModal} />
+      <div className="relative z-10">
+        {/* 1. Hero Landing - Cinematic Background video & custom fade system */}
+        <Hero 
+          onExploreClick={handleExploreClick} 
+          onRegisterClick={openRegisterModal} 
+        />
 
-      {/* 3. Phases Structure, SDG Themes, Evaluation Metrics, and Integrated Milestones */}
-      <Phases onRegisterClick={openRegisterModal} />
+        {/* 2. About SheBuilds & Host Partner */}
+        <About onRegisterClick={openRegisterModal} />
 
-      {/* 5. Indian ₹30,000+ Prize Cash, side perks, post hackathon pathways */}
-      <Prizes onRegisterClick={openRegisterModal} />
+        {/* 3. Phases Structure, SDG Themes, Evaluation Metrics, and Agenda Schedule */}
+        <Phases onRegisterClick={openRegisterModal} />
 
-      {/* 6. Sponsors grid & sliding infinite loop logos carousel of community partners */}
-      <Sponsors />      {/* 7. Footer containing Social Network and Collaborator links */}
-      <footer className="bg-black py-16 border-t border-white/5 relative overflow-hidden">
+        {/* 5. Indian ₹30,000+ Prize Cash, side perks, post hackathon pathways */}
+        <Prizes onRegisterClick={openRegisterModal} />
+
+        {/* 6. Sponsors grid & sliding infinite loop logos carousel of community partners */}
+        <Sponsors />
+      </div>
+
+      {/* 7. Footer containing Social Network and Collaborator links */}
+      <footer className="bg-[#05010a] py-16 border-t border-white/5 relative overflow-hidden z-10">
         {/* Glow behind girl */}
-        <div className="absolute left-1/2 bottom-0 w-[350px] h-[350px] bg-brand-pink/20 rounded-full filter blur-[100px] pointer-events-none -translate-x-1/2 z-0" />
+        <div className="absolute left-1/2 bottom-0 w-[350px] h-[350px] bg-brand-pink/10 rounded-full filter blur-[100px] pointer-events-none -translate-x-1/2 z-0" />
 
         <div className="max-w-7xl mx-auto px-6 relative z-10 space-y-12">
           
@@ -263,8 +294,8 @@ export default function App() {
 
       {/* 8. Registration Modal for Unstop Redirect */}
       {showRegisterModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-fadeIn">
-          <div className="liquid-glass border-brand-pink/30 rounded-3xl max-w-lg w-full p-8 md:p-10 relative shadow-2xl overflow-hidden neon-glow-pink">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fadeIn">
+          <div className="liquid-glass-premium border-brand-pink/30 rounded-3xl max-w-lg w-full p-8 md:p-10 relative shadow-2xl overflow-hidden neon-glow-pink">
             
             {/* Top Close Button */}
             <button
@@ -345,3 +376,4 @@ export default function App() {
     </div>
   );
 }
+
